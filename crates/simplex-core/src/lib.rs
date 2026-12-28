@@ -4,4 +4,4 @@
 
 pub mod distance;
 
-pub use distance::{DistanceFn, Metric};
+pub use distance::{Backend, DistanceFn, Kernels, Metric};

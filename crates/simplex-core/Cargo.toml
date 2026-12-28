@@ -8,7 +8,15 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# Always use the portable scalar kernels, even when SIMD is available.
+# Lets CI test the fallback path on SIMD-capable runners.
+force-scalar = []
+
 [dependencies]
+
+[dev-dependencies]
+proptest = "1.11.0"
 
 [lints]
 workspace = true

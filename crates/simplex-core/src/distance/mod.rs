@@ -12,9 +12,13 @@
 //! `L2` returns the *squared* distance. It ranks identically to the true
 //! Euclidean distance and skips a square root per comparison.
 //!
+//! All functions here run on the SIMD backend selected by [`simd::kernels`].
 //! Every kernel panics if its two inputs have different lengths.
 
 pub mod scalar;
+pub mod simd;
+
+pub use simd::{Backend, Kernels};
 
 /// A distance kernel over two equal-length vectors. Lower is more similar.
 pub type DistanceFn = fn(&[f32], &[f32]) -> f32;
@@ -37,10 +41,11 @@ impl Metric {
     /// For `Cosine` this computes both norms on every call. Zero vectors have
     /// no direction, so their cosine distance to anything is defined as `1.0`.
     pub fn distance(self, a: &[f32], b: &[f32]) -> f32 {
+        let k = simd::kernels();
         match self {
-            Metric::Cosine => cosine_distance(a, b),
-            Metric::L2 => scalar::l2_squared(a, b),
-            Metric::Dot => -scalar::dot(a, b),
+            Metric::Cosine => cosine_distance(k, a, b),
+            Metric::L2 => (k.l2_squared)(a, b),
+            Metric::Dot => (k.neg_dot)(a, b),
         }
     }
 
@@ -50,10 +55,11 @@ impl Metric {
     /// `1 - dot(a, b)` and needs no norms. Indexes resolve this once and keep
     /// the function pointer, which avoids a branch per comparison.
     pub fn prepared_distance_fn(self) -> DistanceFn {
+        let k = simd::kernels();
         match self {
-            Metric::Cosine => prepared_cosine,
-            Metric::L2 => scalar::l2_squared,
-            Metric::Dot => negated_dot,
+            Metric::Cosine => k.cosine_unit,
+            Metric::L2 => k.l2_squared,
+            Metric::Dot => k.neg_dot,
         }
     }
 
@@ -68,10 +74,25 @@ impl Metric {
     }
 }
 
+/// Inner product of `a` and `b`.
+pub fn dot(a: &[f32], b: &[f32]) -> f32 {
+    (simd::kernels().dot)(a, b)
+}
+
+/// Squared Euclidean distance between `a` and `b`.
+pub fn l2_squared(a: &[f32], b: &[f32]) -> f32 {
+    (simd::kernels().l2_squared)(a, b)
+}
+
+/// Euclidean (L2) norm of `v`.
+pub fn norm(v: &[f32]) -> f32 {
+    dot(v, v).sqrt()
+}
+
 /// Scale `v` to unit length in place. Returns `false` (and leaves `v`
 /// unchanged) if `v` has zero or non-finite norm.
 pub fn normalize(v: &mut [f32]) -> bool {
-    let n = scalar::norm(v);
+    let n = norm(v);
     if n == 0.0 || !n.is_finite() {
         return false;
     }
@@ -81,22 +102,13 @@ pub fn normalize(v: &mut [f32]) -> bool {
 }
 
 /// `1 - cos(a, b)` on raw vectors, clamped to `[0, 2]` to absorb rounding.
-fn cosine_distance(a: &[f32], b: &[f32]) -> f32 {
-    let denom = scalar::norm(a) * scalar::norm(b);
+fn cosine_distance(k: &Kernels, a: &[f32], b: &[f32]) -> f32 {
+    let dot = k.dot;
+    let denom = dot(a, a).sqrt() * dot(b, b).sqrt();
     if denom == 0.0 || !denom.is_finite() {
         return 1.0;
     }
-    (1.0 - scalar::dot(a, b) / denom).clamp(0.0, 2.0)
-}
-
-/// Cosine distance for unit vectors. Not clamped: it sits on the hot path and
-/// rounding below zero does not change rankings.
-fn prepared_cosine(a: &[f32], b: &[f32]) -> f32 {
-    1.0 - scalar::dot(a, b)
-}
-
-fn negated_dot(a: &[f32], b: &[f32]) -> f32 {
-    -scalar::dot(a, b)
+    (1.0 - dot(a, b) / denom).clamp(0.0, 2.0)
 }
 
 #[cfg(test)]
