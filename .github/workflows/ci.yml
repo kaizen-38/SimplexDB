@@ -42,15 +42,26 @@ jobs:
 
   test:
     # ubuntu-latest is x86_64 (AVX2 path); macos-latest is arm64 (NEON path).
-    name: test (${{ matrix.os }})
+    # The force-scalar rows test the portable fallback on the same runners.
+    # SIMPLEX_EXPECT_BACKEND makes a test fail if the expected SIMD backend
+    # was not selected, so a missing CPU feature can't silently skip it.
+    name: test (${{ matrix.os }}, ${{ matrix.expect }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - { os: ubuntu-latest, expect: avx2, features: "" }
+          - { os: macos-latest, expect: neon, features: "" }
+          - { os: ubuntu-latest, expect: scalar, features: simplex-core/force-scalar }
+          - { os: macos-latest, expect: scalar, features: simplex-core/force-scalar }
     runs-on: ${{ matrix.os }}
+    env:
+      SIMPLEX_EXPECT_BACKEND: ${{ matrix.expect }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace --all-targets
-      - run: cargo test --workspace --doc
+        with:
+          key: ${{ matrix.expect }}
+      - run: cargo test --workspace --all-targets --features "${{ matrix.features }}"
+      - run: cargo test --workspace --doc --features "${{ matrix.features }}"
