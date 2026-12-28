@@ -47,6 +47,24 @@ fn norm_known_value() {
 }
 
 #[test]
+#[should_panic(expected = "dimension mismatch")]
+fn scalar_dot_rejects_mismatched_lengths() {
+    scalar::dot(&[1.0, 2.0], &[1.0]);
+}
+
+#[test]
+#[should_panic(expected = "dimension mismatch")]
+fn scalar_l2_rejects_mismatched_lengths() {
+    scalar::l2_squared(&[1.0], &[1.0, 2.0]);
+}
+
+#[test]
+#[should_panic(expected = "dimension mismatch")]
+fn metric_distance_rejects_mismatched_lengths() {
+    Metric::L2.distance(&[1.0; 16], &[1.0; 17]);
+}
+
+#[test]
 fn kernels_on_empty_slices_are_zero() {
     assert_eq!(scalar::dot(&[], &[]), 0.0);
     assert_eq!(scalar::l2_squared(&[], &[]), 0.0);

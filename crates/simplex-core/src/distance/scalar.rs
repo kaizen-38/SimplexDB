@@ -2,14 +2,20 @@
 //! SIMD kernel is tested against.
 
 /// Inner product of `a` and `b`.
+///
+/// # Panics
+/// If `a` and `b` have different lengths.
 pub fn dot(a: &[f32], b: &[f32]) -> f32 {
-    debug_assert_eq!(a.len(), b.len(), "dimension mismatch");
+    assert_eq!(a.len(), b.len(), "dimension mismatch");
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
 /// Squared Euclidean distance between `a` and `b`.
+///
+/// # Panics
+/// If `a` and `b` have different lengths.
 pub fn l2_squared(a: &[f32], b: &[f32]) -> f32 {
-    debug_assert_eq!(a.len(), b.len(), "dimension mismatch");
+    assert_eq!(a.len(), b.len(), "dimension mismatch");
     a.iter()
         .zip(b)
         .map(|(x, y)| {

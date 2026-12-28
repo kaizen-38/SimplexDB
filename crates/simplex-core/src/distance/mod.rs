@@ -12,8 +12,7 @@
 //! `L2` returns the *squared* distance. It ranks identically to the true
 //! Euclidean distance and skips a square root per comparison.
 //!
-//! Callers must pass slices of equal length. Collections validate dimensions
-//! at their boundary, so the kernels only check this in debug builds.
+//! Every kernel panics if its two inputs have different lengths.
 
 pub mod scalar;
 
