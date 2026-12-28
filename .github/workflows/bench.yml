@@ -1,0 +1,40 @@
+name: Benchmarks
+
+# Never runs on pull requests, so PR checks stay fast. Trigger manually from
+# the Actions tab or with `gh workflow run bench.yml`.
+on:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  distance:
+    name: distance kernels (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: CPU
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then lscpu | grep -E "Model name|Flags" | cut -c1-200; else sysctl -n machdep.cpu.brand_string; fi
+      - run: cargo bench -p simplex-bench --bench distance
+      - name: Summarize
+        run: |
+          {
+            echo "## Distance kernels on ${{ matrix.os }}"
+            echo
+            python3 scripts/bench_table.py
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/bench_table.py > distance-${{ matrix.os }}.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: distance-${{ matrix.os }}
+          path: |
+            distance-${{ matrix.os }}.md
+            target/criterion
