@@ -15,6 +15,7 @@
 //! All functions here run on the SIMD backend selected by [`simd::kernels`].
 //! Every kernel panics if its two inputs have different lengths.
 
+pub mod chunked;
 pub mod scalar;
 pub mod simd;
 

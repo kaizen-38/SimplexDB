@@ -38,7 +38,7 @@ fn assert_within_bound(name: &str, backend: Backend, got: f32, (want, mag): (f64
 fn native() -> Vec<Kernels> {
     available_kernels()
         .into_iter()
-        .filter(|k| k.backend != Backend::Scalar)
+        .filter(|k| !matches!(k.backend, Backend::Scalar | Backend::Chunked))
         .collect()
 }
 
@@ -79,6 +79,12 @@ fn native_backend_matches_target() {
             }
         );
     }
+}
+
+#[test]
+fn portable_backends_are_always_available() {
+    let backends: Vec<Backend> = available_kernels().iter().map(|k| k.backend).collect();
+    assert_eq!(backends[..2], [Backend::Scalar, Backend::Chunked]);
 }
 
 #[test]

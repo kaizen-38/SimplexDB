@@ -15,7 +15,7 @@
 
 use std::sync::OnceLock;
 
-use super::scalar;
+use super::{chunked, scalar};
 
 #[cfg(target_arch = "x86_64")]
 mod avx2;
@@ -25,8 +25,12 @@ mod neon;
 /// Instruction set a [`Kernels`] table runs on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Backend {
-    /// Portable Rust, no explicit SIMD.
+    /// Portable Rust with a single accumulator. The reference
+    /// implementation; the compiler cannot vectorize it.
     Scalar,
+    /// Portable Rust with independent accumulators that the compiler
+    /// auto-vectorizes for the compilation target.
+    Chunked,
     /// Arm NEON (128-bit, 4 lanes of `f32`).
     Neon,
     /// x86 AVX2 with FMA (256-bit, 8 lanes of `f32`).
@@ -83,6 +87,11 @@ pub fn scalar_kernels() -> Kernels {
     kernel_table!(Backend::Scalar, scalar::dot, scalar::l2_squared)
 }
 
+/// Kernels for the auto-vectorized portable backend. Always available.
+pub fn chunked_kernels() -> Kernels {
+    kernel_table!(Backend::Chunked, chunked::dot, chunked::l2_squared)
+}
+
 /// The kernels selected for this process.
 ///
 /// The choice is made on the first call and never changes afterwards.
@@ -91,10 +100,10 @@ pub fn kernels() -> &'static Kernels {
     SELECTED.get_or_init(select)
 }
 
-/// Every backend this CPU can run, starting with scalar. Used by tests and
-/// benchmarks to compare backends against each other.
+/// Every backend this CPU can run: scalar, chunked, then any native SIMD
+/// backend. Used by tests and benchmarks to compare backends.
 pub fn available_kernels() -> Vec<Kernels> {
-    let mut all = vec![scalar_kernels()];
+    let mut all = vec![scalar_kernels(), chunked_kernels()];
     all.extend(native_kernels());
     all
 }
