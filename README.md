@@ -26,8 +26,10 @@ cluster with replicas, and in the browser through WebAssembly.
 
 ## Features (planned)
 
-- Cosine, Euclidean (L2), and dot-product metrics with NEON, AVX2, and WASM
-  SIMD kernels, selected at runtime, plus a portable scalar fallback
+- Cosine, Euclidean (L2), and dot-product metrics. AVX2+FMA kernels are
+  selected at runtime on x86_64; elsewhere, portable kernels that the
+  compiler auto-vectorizes (NEON on Apple Silicon). Both run about 6-20x faster
+  than a naive loop at 384+ dims ([benchmarks](docs/benchmarks.md))
 - Exact brute-force search (multi-threaded) and an HNSW approximate index
 - Metadata filtering with a planner that picks exact or graph search based on
   filter selectivity
@@ -54,6 +56,7 @@ Requires stable Rust (edition 2024).
 ```sh
 cargo build --workspace
 cargo test --workspace
+cargo bench -p simplex-bench --bench distance
 ```
 
 ## Repository layout
@@ -61,6 +64,9 @@ cargo test --workspace
 ```
 crates/
   simplex-core/   distance metrics, vector storage, indexes (no I/O, WASM-safe)
+  simplex-bench/  criterion benchmarks
+docs/             design notes and benchmark results
+scripts/          benchmark and dataset tooling
 ```
 
 ## License
