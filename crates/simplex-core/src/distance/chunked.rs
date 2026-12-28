@@ -1,6 +1,6 @@
 //! Portable kernels written so the compiler can vectorize them.
 //!
-//! The naive kernels in [`scalar`](super::scalar) sum into one accumulator.
+//! The naive kernels in [`scalar`] sum into one accumulator.
 //! Floating-point addition is not associative, so the compiler must keep that
 //! order and cannot use SIMD. Here each of `ACC` lanes has its own
 //! accumulator, which gives the compiler independent additions it is allowed

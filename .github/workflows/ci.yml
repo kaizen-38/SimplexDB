@@ -39,23 +39,25 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       # Benchmarks only run in bench.yml; here we just make sure they build.
       - run: cargo bench --workspace --no-run
 
   test:
-    # ubuntu-latest is x86_64 (AVX2 path); macos-latest is arm64 (NEON path).
-    # The force-scalar rows test the portable fallback on the same runners.
-    # SIMPLEX_EXPECT_BACKEND makes a test fail if the expected SIMD backend
-    # was not selected, so a missing CPU feature can't silently skip it.
+    # ubuntu-latest is x86_64 (AVX2 by default); macos-latest is arm64
+    # (auto-vectorized chunked kernels by default). The extra rows cover the
+    # opt-in NEON intrinsics and the portable fallback on an AVX2 machine.
+    # SIMPLEX_EXPECT_BACKEND makes a test fail if the expected backend was
+    # not selected, so a missing CPU feature can't silently skip it.
     name: test (${{ matrix.os }}, ${{ matrix.expect }})
     strategy:
       fail-fast: false
       matrix:
         include:
           - { os: ubuntu-latest, expect: avx2, features: "" }
-          - { os: macos-latest, expect: neon, features: "" }
-          - { os: ubuntu-latest, expect: scalar, features: simplex-core/force-scalar }
-          - { os: macos-latest, expect: scalar, features: simplex-core/force-scalar }
+          - { os: ubuntu-latest, expect: chunked, features: simplex-core/force-portable }
+          - { os: macos-latest, expect: chunked, features: "" }
+          - { os: macos-latest, expect: neon, features: simplex-core/neon-intrinsics }
     runs-on: ${{ matrix.os }}
     env:
       SIMPLEX_EXPECT_BACKEND: ${{ matrix.expect }}

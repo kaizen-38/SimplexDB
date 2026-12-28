@@ -63,8 +63,13 @@ fn ramp(len: usize, scale: f32, offset: f32) -> Vec<f32> {
 #[test]
 fn native_backend_matches_target() {
     let backends: Vec<Backend> = native().iter().map(|k| k.backend).collect();
-    if cfg!(all(target_arch = "aarch64", target_feature = "neon")) {
-        assert_eq!(backends, vec![Backend::Neon]);
+    if cfg!(target_arch = "aarch64") {
+        let expected = if cfg!(feature = "neon-intrinsics") {
+            vec![Backend::Neon]
+        } else {
+            vec![]
+        };
+        assert_eq!(backends, expected);
     }
     #[cfg(target_arch = "x86_64")]
     {
@@ -88,19 +93,24 @@ fn portable_backends_are_always_available() {
 }
 
 #[test]
-fn selected_backend_respects_force_scalar() {
+fn selected_backend_is_native_or_chunked() {
     let selected = kernels().backend;
-    if cfg!(feature = "force-scalar") {
-        assert_eq!(selected, Backend::Scalar);
+    if cfg!(feature = "force-portable") {
+        assert_eq!(selected, Backend::Chunked);
     } else {
-        let best = native().first().map_or(Backend::Scalar, |k| k.backend);
+        let best = native().first().map_or(Backend::Chunked, |k| k.backend);
         assert_eq!(selected, best);
     }
 }
 
+#[test]
+fn naive_scalar_is_never_selected() {
+    assert_ne!(kernels().backend, Backend::Scalar);
+}
+
 /// CI sets `SIMPLEX_EXPECT_BACKEND` per runner so that a runner silently
-/// lacking AVX2 (which would make every equivalence test compare scalar with
-/// scalar) fails loudly instead of passing.
+/// lacking AVX2 (which would skip the AVX2 equivalence checks) fails loudly
+/// instead of passing.
 #[test]
 fn selected_backend_matches_ci_expectation() {
     let Ok(expected) = std::env::var("SIMPLEX_EXPECT_BACKEND") else {

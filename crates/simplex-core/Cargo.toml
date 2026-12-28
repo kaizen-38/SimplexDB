@@ -9,9 +9,12 @@ license.workspace = true
 repository.workspace = true
 
 [features]
-# Always use the portable scalar kernels, even when SIMD is available.
-# Lets CI test the fallback path on SIMD-capable runners.
-force-scalar = []
+# Always use the portable auto-vectorized kernels, even when AVX2 is
+# available. Lets CI test the fallback path on SIMD-capable runners.
+force-portable = []
+# Use hand-written NEON intrinsics on aarch64 instead of the auto-vectorized
+# kernels. Off by default: benchmarks show no clear gain (docs/benchmarks.md).
+neon-intrinsics = []
 
 [dependencies]
 
