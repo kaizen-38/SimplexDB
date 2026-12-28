@@ -1,0 +1,19 @@
+# Rust build output
+/target/
+
+# Downloaded benchmark datasets (never committed)
+/datasets/
+
+# Web playground
+node_modules/
+dist/
+/web/public/pkg/
+
+# Local data directories created by examples and servers
+/data/
+
+# OS / editor noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
