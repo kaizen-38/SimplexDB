@@ -66,6 +66,19 @@ fn native_backend_matches_target() {
     if cfg!(all(target_arch = "aarch64", target_feature = "neon")) {
         assert_eq!(backends, vec![Backend::Neon]);
     }
+    #[cfg(target_arch = "x86_64")]
+    {
+        let has_avx2 =
+            std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma");
+        assert_eq!(
+            backends,
+            if has_avx2 {
+                vec![Backend::Avx2]
+            } else {
+                vec![]
+            }
+        );
+    }
 }
 
 #[test]

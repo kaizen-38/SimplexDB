@@ -7,6 +7,7 @@
 //! | Target                  | Backend  | How it is selected                       |
 //! |-------------------------|----------|------------------------------------------|
 //! | `aarch64`               | NEON     | Always (NEON is part of the base ISA)    |
+//! | `x86_64` with AVX2+FMA  | AVX2     | `is_x86_feature_detected!` at first use  |
 //! | anything else           | Scalar   | Fallback                                 |
 //!
 //! Enabling the `force-scalar` cargo feature always selects the scalar backend,
@@ -16,6 +17,8 @@ use std::sync::OnceLock;
 
 use super::scalar;
 
+#[cfg(target_arch = "x86_64")]
+mod avx2;
 #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
 mod neon;
 
@@ -69,7 +72,10 @@ macro_rules! kernel_table {
     }};
 }
 // Re-exported for the native backend modules.
-#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_feature = "neon")
+))]
 pub(crate) use kernel_table;
 
 /// Kernels for the scalar backend. Always available.
@@ -100,12 +106,20 @@ fn select() -> Kernels {
     native_kernels().unwrap_or_else(scalar_kernels)
 }
 
+#[cfg(target_arch = "x86_64")]
+fn native_kernels() -> Option<Kernels> {
+    avx2::kernels()
+}
+
 #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
 fn native_kernels() -> Option<Kernels> {
     Some(neon::kernels())
 }
 
-#[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
+#[cfg(not(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_feature = "neon")
+)))]
 fn native_kernels() -> Option<Kernels> {
     None
 }
