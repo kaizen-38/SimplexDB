@@ -1,1 +1,68 @@
 # SimplexDB
+
+[![CI](https://github.com/kaizen-38/SimplexDB/actions/workflows/ci.yml/badge.svg)](https://github.com/kaizen-38/SimplexDB/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+SimplexDB is a vector search engine written from scratch in Rust. It stores
+dense `f32` embeddings with `u64` IDs and JSON metadata, and finds the nearest
+neighbors of a query vector using SIMD distance kernels and an HNSW graph index.
+
+The same core runs as an embedded library, as a gRPC/REST server, as a sharded
+cluster with replicas, and in the browser through WebAssembly.
+
+> **Status:** early development. The sections below describe the target design;
+> see [Roadmap](#roadmap) for what works today.
+
+## Use cases
+
+1. **Local-first semantic search and RAG.** Search hundreds of thousands of
+   document embeddings on your own machine, with no cloud vector database and
+   no network round trip.
+2. **Real-time recommendations.** Find the top 10 items most similar to a
+   user's session vector within a few milliseconds.
+3. **Zero-backend browser AI.** Embed a query with a small model in the
+   browser and search a prebuilt index compiled to WebAssembly, entirely
+   client-side.
+
+## Features (planned)
+
+- Cosine, Euclidean (L2), and dot-product metrics with NEON, AVX2, and WASM
+  SIMD kernels, selected at runtime, plus a portable scalar fallback
+- Exact brute-force search (multi-threaded) and an HNSW approximate index
+- Metadata filtering with a planner that picks exact or graph search based on
+  filter selectivity
+- Optional int8 scalar quantization with full-precision rescoring
+- Write-ahead log with CRC32 checksums and memory-mapped snapshots
+- gRPC (tonic) and REST (axum) APIs
+- Consistent-hash sharding, scatter-gather search, and replica failover
+- A browser playground running the engine compiled to WebAssembly
+
+## Roadmap
+
+| Phase | Scope                                         | Status      |
+|-------|-----------------------------------------------|-------------|
+| 1     | Distance kernels, SIMD, brute-force store     | In progress |
+| 2     | HNSW, filtering, quantization, ANN benchmarks | Planned     |
+| 3     | WAL, snapshots, crash recovery                | Planned     |
+| 4     | gRPC/REST server, sharding, replication       | Planned     |
+| 5     | WebAssembly playground                        | Planned     |
+
+## Building
+
+Requires stable Rust (edition 2024).
+
+```sh
+cargo build --workspace
+cargo test --workspace
+```
+
+## Repository layout
+
+```
+crates/
+  simplex-core/   distance metrics, vector storage, indexes (no I/O, WASM-safe)
+```
+
+## License
+
+[MIT](LICENSE)
