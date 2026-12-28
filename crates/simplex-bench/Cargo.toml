@@ -1,0 +1,23 @@
+[package]
+name = "simplex-bench"
+description = "Benchmarks and ANN evaluation harness for SimplexDB"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+simplex-core = { path = "../simplex-core" }
+
+[[bench]]
+name = "distance"
+harness = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+criterion = "0.8.2"
