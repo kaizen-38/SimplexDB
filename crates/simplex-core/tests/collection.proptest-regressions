@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 6048168cf75a4fd5b61ff2b2a1f356c0c994a5a163f7f84f22556c7bf4334495 # shrinks to ops = [Upsert(0, [0.0, 0.0, 0.0, 0.0])], query = [0.0, 0.0, 0.0, 0.0]
