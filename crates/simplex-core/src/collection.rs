@@ -1,9 +1,10 @@
 //! A named set of vectors with one metric and one index.
 
+use crate::Metric;
 use crate::error::{Error, Result};
-use crate::search::{SearchHit, exact_top_k};
+use crate::index::{AnnIndex, FlatIndex};
+use crate::search::SearchHit;
 use crate::store::FlatStore;
-use crate::{DistanceFn, Metric};
 
 /// How a collection answers queries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -46,8 +47,7 @@ pub const MAX_VECTORS: usize = u32::MAX as usize;
 #[derive(Debug, Clone)]
 pub struct Collection {
     config: CollectionConfig,
-    store: FlatStore,
-    distance: DistanceFn,
+    index: FlatIndex,
 }
 
 impl Collection {
@@ -56,11 +56,10 @@ impl Collection {
         if config.dim == 0 {
             return Err(Error::ZeroDimension);
         }
-        Ok(Self {
-            config,
-            store: FlatStore::new(config.dim),
-            distance: config.metric.prepared_distance_fn(),
-        })
+        let index = match config.index {
+            IndexKind::Flat => FlatIndex::new(config.dim, config.metric),
+        };
+        Ok(Self { config, index })
     }
 
     /// The collection's configuration.
@@ -70,52 +69,43 @@ impl Collection {
 
     /// Number of vectors.
     pub fn len(&self) -> usize {
-        self.store.len()
+        self.index.len()
     }
 
     /// Whether the collection is empty.
     pub fn is_empty(&self) -> bool {
-        self.store.is_empty()
+        self.index.is_empty()
     }
 
     /// Insert `vector` under `id`, replacing any existing vector with that ID.
     /// Returns `true` if `id` was new.
     pub fn upsert(&mut self, id: u64, vector: &[f32]) -> Result<bool> {
         let prepared = self.prepare(vector)?;
-        if !self.store.contains(id) && self.store.len() >= MAX_VECTORS {
+        if !self.index.contains(id) && self.index.len() >= MAX_VECTORS {
             return Err(Error::CapacityExceeded { max: MAX_VECTORS });
         }
-        Ok(self.store.upsert(id, &prepared))
+        Ok(self.index.upsert(id, &prepared))
     }
 
     /// Remove `id`. Returns `true` if it was present.
     pub fn delete(&mut self, id: u64) -> bool {
-        self.store.delete(id)
+        self.index.remove(id)
     }
 
     /// The stored (prepared) vector for `id`.
     pub fn get(&self, id: u64) -> Option<&[f32]> {
-        self.store.get(id)
+        self.index.get(id)
     }
 
     /// Read-only access to the underlying vector storage.
     pub fn store(&self) -> &FlatStore {
-        &self.store
+        self.index.store()
     }
 
     /// The `k` vectors nearest to `query`, closest first.
     pub fn search(&self, query: &[f32], k: usize) -> Result<Vec<SearchHit>> {
         let query = self.prepare(query)?;
-        Ok(match self.config.index {
-            IndexKind::Flat => exact_top_k(
-                self.store.data(),
-                self.store.ids(),
-                self.config.dim,
-                &query,
-                k,
-                self.distance,
-            ),
-        })
+        Ok(self.index.search(&query, k))
     }
 
     /// Validate `vector` and return the form that is stored or compared.

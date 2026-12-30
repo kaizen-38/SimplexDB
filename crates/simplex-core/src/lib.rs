@@ -18,10 +18,12 @@
 pub mod collection;
 pub mod distance;
 pub mod error;
+pub mod index;
 pub mod search;
 pub mod store;
 
 pub use collection::{Collection, CollectionConfig, IndexKind};
 pub use distance::{Backend, DistanceFn, Kernels, Metric};
 pub use error::{Error, Result};
+pub use index::{AnnIndex, FlatIndex};
 pub use search::SearchHit;
