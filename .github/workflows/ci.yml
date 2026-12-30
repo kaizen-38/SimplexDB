@@ -40,6 +40,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      # The WebAssembly build will use simplex-core without rayon.
+      - run: cargo clippy -p simplex-core --all-targets --no-default-features -- -D warnings
       # Benchmarks only run in bench.yml; here we just make sure they build.
       - run: cargo bench --workspace --no-run
 
@@ -69,3 +71,4 @@ jobs:
           key: ${{ matrix.expect }}
       - run: cargo test --workspace --all-targets --features "${{ matrix.features }}"
       - run: cargo test --workspace --doc --features "${{ matrix.features }}"
+      - run: cargo test -p simplex-core --no-default-features --features "${{ matrix.features }}"
