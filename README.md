@@ -66,6 +66,10 @@ one query over 100,000 384-dim vectors takes about 1.3 ms:
 cargo run --release -p simplex-bench --example brute_force
 ```
 
+Exact search returns the published nearest neighbors on SIFT1M and
+GloVe-100 (recall 1.0) in about 4 ms per query. See
+[docs/benchmarks.md](docs/benchmarks.md) for the evaluation harness.
+
 ## Building
 
 Requires stable Rust (edition 2024).
@@ -81,9 +85,9 @@ cargo bench -p simplex-bench --bench distance
 ```
 crates/
   simplex-core/   distance metrics, vector storage, indexes (no I/O, WASM-safe)
-  simplex-bench/  criterion benchmarks
+  simplex-bench/  criterion benchmarks and the `ann` recall/latency harness
 docs/             design notes and benchmark results
-scripts/          benchmark and dataset tooling
+scripts/          dataset download and benchmark tooling
 ```
 
 ## License

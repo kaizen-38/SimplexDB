@@ -121,3 +121,56 @@ for the equivalence tests.
 Both portable and SIMD kernels clear the 4-8x target over the naive loop at
 384 dims and above. At 128 dims fixed per-call costs take a larger share, and the aarch64
 speedup is 3.7-5.9x.
+
+## Approximate nearest neighbor (ANN) evaluation
+
+`simplex-bench ann` measures recall@k and per-query latency of an index on a
+dataset.
+
+### Datasets
+
+| Name        | Vectors   | Dim | Metric | Queries | Source |
+|-------------|-----------|-----|--------|---------|--------|
+| `sift`      | 1,000,000 | 128 | L2     | 10,000  | [ann-benchmarks](http://ann-benchmarks.com) `sift-128-euclidean` |
+| `glove`     | 1,183,514 | 100 | Cosine | 10,000  | [ann-benchmarks](http://ann-benchmarks.com) `glove-100-angular` |
+| `synthetic` | any       | any | any    | any     | Seeded uniform random vectors in `[-1, 1)` |
+
+```sh
+uv run scripts/fetch_datasets.py sift glove     # ~1 GB download, converted to fvecs/ivecs
+cargo run -p simplex-bench --release -- ann --dataset sift --limit 100000 --index flat
+cargo run -p simplex-bench --release -- ann --dataset glove --csv results/glove.csv
+```
+
+### Method
+
+- **Recall@k** follows ann-benchmarks: a returned hit is correct if its
+  distance is no larger than the true k-th nearest distance. Counting by
+  distance rather than ID keeps ties at the k-th position from being scored
+  as misses.
+- **Ground truth** comes from the dataset's neighbor file when the whole base
+  set is loaded (`--ground-truth file`). With `--limit`, or for synthetic
+  data, it is computed by an exact scan, because neighbors of the full set
+  are wrong for a subset. The k-th neighbor's distance is always recomputed
+  with SimplexDB's own kernel so thresholds match the index's distances.
+- **Latency** is measured per query, one query at a time, after a 10-query
+  warm-up. QPS is queries divided by total query time. The flat index uses
+  all cores inside each query; graph indexes will be single-threaded per
+  query.
+- `--csv` appends one row per run with recall, QPS, p50/p95/p99, build time,
+  kernel backend, and thread count.
+
+### Flat (exact) baseline
+
+Apple M5, 10 threads, k=10, 1,000 queries (SIFT1M and GloVe also checked on
+all 10,000 queries: recall 1.0, same latency).
+
+| Dataset            | Vectors   | Ground truth | Recall@10 | p50     | p99     | QPS   |
+|--------------------|-----------|--------------|-----------|---------|---------|-------|
+| `sift`             | 100,000   | exact scan   | 1.0000    | 0.39 ms | 0.49 ms | 2,528 |
+| `sift`             | 1,000,000 | file         | 1.0000    | 4.12 ms | 5.08 ms | 240   |
+| `glove`            | 1,183,514 | file         | 1.0000    | 3.82 ms | 4.67 ms | 259   |
+| `synthetic`, 384-d | 100,000   | exact scan   | 1.0000    | 1.23 ms | 1.47 ms | 804   |
+
+Recall 1.0 against the published neighbor files on both real datasets
+confirms that the L2 and cosine kernels agree with the reference
+implementation. These rows are the baseline that the HNSW index must beat.
