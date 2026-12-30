@@ -49,6 +49,23 @@ cluster with replicas, and in the browser through WebAssembly.
 | 4     | gRPC/REST server, sharding, replication       | Planned     |
 | 5     | WebAssembly playground                        | Planned     |
 
+## Quick start (embedded)
+
+```rust
+use simplex_core::{Collection, CollectionConfig, Metric};
+
+let mut docs = Collection::new(CollectionConfig::new(384, Metric::Cosine))?;
+docs.upsert(42, &embedding)?;
+let hits = docs.search(&query_embedding, 10)?; // closest first
+```
+
+Search is exact for now (a multi-threaded brute-force scan). On an Apple M5,
+one query over 100,000 384-dim vectors takes about 1.3 ms:
+
+```sh
+cargo run --release -p simplex-bench --example brute_force
+```
+
 ## Building
 
 Requires stable Rust (edition 2024).
