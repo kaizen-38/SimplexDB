@@ -243,12 +243,13 @@ mod tests {
         ds.prepare();
         let gt = GroundTruth::exact(&ds, 5);
         assert_eq!(gt.source, GroundTruthSource::Exact);
-        for q in 0..15 {
+        assert_eq!(gt.kth_distance.len(), 15);
+        for (q, &kth) in gt.kth_distance.iter().enumerate() {
             let mut d: Vec<f32> = (0..300)
                 .map(|i| Metric::L2.distance(ds.queries.row(q), ds.base.row(i)))
                 .collect();
             d.sort_by(f32::total_cmp);
-            assert_eq!(gt.kth_distance[q], d[4]);
+            assert_eq!(kth, d[4]);
         }
     }
 
