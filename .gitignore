@@ -4,6 +4,9 @@
 # Downloaded benchmark datasets (never committed)
 /datasets/
 
+# Benchmark output (CSV files)
+/results/
+
 # Web playground
 node_modules/
 dist/
