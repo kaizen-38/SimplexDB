@@ -10,6 +10,9 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6", features = ["derive"] }
+rayon = "1.12.0"
 simplex-core = { path = "../simplex-core" }
 
 [[bench]]
@@ -21,3 +24,4 @@ workspace = true
 
 [dev-dependencies]
 criterion = "0.8.2"
+tempfile = "3.27.0"

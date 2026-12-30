@@ -1,4 +1,7 @@
-//! Shared helpers for SimplexDB benchmarks.
+//! Shared helpers for SimplexDB benchmarks: datasets, recall, and latency.
+
+pub mod datasets;
+pub mod eval;
 
 /// Deterministic pseudo-random vectors with components uniform in `[-1, 1)`.
 ///
