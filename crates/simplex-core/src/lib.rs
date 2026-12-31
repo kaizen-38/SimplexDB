@@ -18,6 +18,7 @@
 pub mod collection;
 pub mod distance;
 pub mod error;
+pub mod hnsw;
 pub mod index;
 pub mod search;
 pub mod store;
@@ -25,5 +26,6 @@ pub mod store;
 pub use collection::{Collection, CollectionConfig, IndexKind};
 pub use distance::{Backend, DistanceFn, Kernels, Metric};
 pub use error::{Error, Result};
+pub use hnsw::{HnswIndex, HnswParams};
 pub use index::{AnnIndex, FlatIndex};
 pub use search::SearchHit;
