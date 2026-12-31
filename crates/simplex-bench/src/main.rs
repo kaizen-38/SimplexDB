@@ -3,6 +3,7 @@
 //! ```sh
 //! # Download datasets first: uv run scripts/fetch_datasets.py sift glove
 //! cargo run -p simplex-bench --release -- ann --dataset sift --limit 100000 --index flat
+//! cargo run -p simplex-bench --release -- ann --dataset sift --limit 100000 --index hnsw
 //! cargo run -p simplex-bench --release -- ann --dataset synthetic --dim 384 --limit 100000
 //! ```
 
@@ -16,7 +17,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use simplex_bench::datasets::{Dataset, known_dataset};
 use simplex_bench::eval::{Evaluation, GroundTruth, GroundTruthSource, evaluate};
 use simplex_core::distance::simd::kernels;
-use simplex_core::{AnnIndex, FlatIndex, Metric};
+use simplex_core::{AnnIndex, FlatIndex, HnswIndex, HnswParams, Metric};
 
 #[derive(Parser)]
 #[command(about = "SimplexDB benchmarks")]
@@ -55,6 +56,15 @@ struct AnnArgs {
     /// whole base set is loaded and an exact scan otherwise.
     #[arg(long, value_enum, default_value_t = GtArg::Auto)]
     ground_truth: GtArg,
+    /// HNSW: links per node (layer 0 allows twice this).
+    #[arg(long, default_value_t = HnswParams::default().m)]
+    m: usize,
+    /// HNSW: beam width while building.
+    #[arg(long, default_value_t = HnswParams::default().ef_construction)]
+    ef_construction: usize,
+    /// HNSW: beam width while searching.
+    #[arg(long, default_value_t = HnswParams::default().ef_search)]
+    ef_search: usize,
     /// Synthetic only: vector length.
     #[arg(long, default_value_t = 384)]
     dim: usize,
@@ -69,6 +79,7 @@ struct AnnArgs {
 #[derive(Clone, Copy, ValueEnum)]
 enum IndexArg {
     Flat,
+    Hnsw,
 }
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
@@ -154,9 +165,29 @@ fn ann(args: AnnArgs) -> anyhow::Result<()> {
             }
             ("flat", String::new(), Box::new(flat))
         }
+        IndexArg::Hnsw => {
+            let params = HnswParams {
+                m: args.m,
+                ef_construction: args.ef_construction,
+                ef_search: args.ef_search,
+                ..HnswParams::default()
+            };
+            let mut hnsw = HnswIndex::new(ds.dim(), ds.metric, params);
+            for i in 0..ds.base.rows() {
+                hnsw.insert(i as u64, ds.base.row(i));
+            }
+            let desc = format!(
+                "m={} ef_construction={} ef_search={}",
+                params.m, params.ef_construction, params.ef_search
+            );
+            ("hnsw", desc, Box::new(hnsw))
+        }
     };
     let build = start.elapsed();
-    eprintln!("built {index_name} index in {build:.2?}");
+    eprintln!(
+        "built {index_name} index in {build:.2?} ({:.0} vectors/s) {params}",
+        ds.base.rows() as f64 / build.as_secs_f64()
+    );
 
     let eval = evaluate(index.as_ref(), &ds, &gt);
     let l = eval.latency;
