@@ -19,6 +19,12 @@ rust_2018_idioms = { level = "warn", priority = -1 }
 all = { level = "warn", priority = -1 }
 undocumented_unsafe_blocks = "warn"
 
+# Index builds in the test suite are slow unoptimized (70 s for the HNSW
+# tests). Optimize the engine crate in dev builds; debug assertions and
+# overflow checks stay on.
+[profile.dev.package.simplex-core]
+opt-level = 3
+
 [profile.release]
 codegen-units = 1
 lto = "thin"
