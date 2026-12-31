@@ -174,3 +174,38 @@ all 10,000 queries: recall 1.0, same latency).
 Recall 1.0 against the published neighbor files on both real datasets
 confirms that the L2 and cosine kernels agree with the reference
 implementation. These rows are the baseline that the HNSW index must beat.
+
+### HNSW, first version (Task 6)
+
+Single-threaded build and search, neighbors chosen as the `M` closest
+candidates (no selection heuristic yet). `M = 16`, `ef_construction = 200`.
+Apple M5; HNSW uses one thread per query, the flat baseline uses all 10.
+
+**SIFT, first 100,000 vectors** (exact-scan ground truth, build 16-19 s):
+
+| Index | ef_search | Recall@10 | p50     | p99     | QPS    | Speedup vs. flat |
+|-------|-----------|-----------|---------|---------|--------|------------------|
+| flat  | -         | 1.0000    | 389 µs  | 505 µs  | 2,517  | 1.0x             |
+| hnsw  | 16        | 0.8326    | 28 µs   | 48 µs   | 34,955 | 13.9x            |
+| hnsw  | 32        | 0.9234    | 50 µs   | 69 µs   | 20,217 | 8.0x             |
+| hnsw  | 64        | 0.9707    | 84 µs   | 127 µs  | 12,034 | 4.8x             |
+| hnsw  | 128       | 0.9903    | 150 µs  | 213 µs  | 6,683  | 2.7x             |
+| hnsw  | 256       | 0.9975    | 275 µs  | 387 µs  | 3,719  | 1.5x             |
+
+**SIFT1M** (file ground truth, build 276 s at 3,620 vectors/s):
+
+| Index | ef_search | Recall@10 | p50      | p99      | QPS   | Speedup vs. flat |
+|-------|-----------|-----------|----------|----------|-------|------------------|
+| flat  | -         | 1.0000    | 4.12 ms  | 5.08 ms  | 240   | 1.0x             |
+| hnsw  | 64        | 0.9161    | 115 µs   | 149 µs   | 8,937 | 37x              |
+
+The gap grows with dataset size: flat search is linear in `N`, while HNSW
+visits a roughly logarithmic number of nodes.
+
+**Uniform random vectors are not a useful ANN benchmark.** On 100,000
+uniform random 384-dim vectors, HNSW reaches only 0.084 recall@10 at
+`ef_search = 64`. In high dimensions, uniform random points are almost
+equidistant from each other, so a graph walk has no gradient to follow and
+the "nearest" neighbors are barely nearer than anything else. Real
+embeddings lie near low-dimensional structure, which is what HNSW exploits.
+Synthetic charts will use clustered data instead (Task 7).

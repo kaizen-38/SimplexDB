@@ -43,8 +43,8 @@ cluster with replicas, and in the browser through WebAssembly.
 
 | Phase | Scope                                         | Status      |
 |-------|-----------------------------------------------|-------------|
-| 1     | Distance kernels, SIMD, brute-force store     | In progress |
-| 2     | HNSW, filtering, quantization, ANN benchmarks | Planned     |
+| 1     | Distance kernels, SIMD, brute-force store     | Done        |
+| 2     | HNSW, filtering, quantization, ANN benchmarks | In progress |
 | 3     | WAL, snapshots, crash recovery                | Planned     |
 | 4     | gRPC/REST server, sharding, replication       | Planned     |
 | 5     | WebAssembly playground                        | Planned     |
@@ -67,7 +67,8 @@ cargo run --release -p simplex-bench --example brute_force
 ```
 
 Exact search returns the published nearest neighbors on SIFT1M and
-GloVe-100 (recall 1.0) in about 4 ms per query. See
+GloVe-100 (recall 1.0) in about 4 ms per query. The first HNSW version
+answers SIFT1M queries in 115 µs at 0.92 recall@10, 37x faster. See
 [docs/benchmarks.md](docs/benchmarks.md) for the evaluation harness.
 
 ## Building
