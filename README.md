@@ -92,11 +92,11 @@ cargo bench -p simplexdb-bench --bench distance
 
 ```
 crates/
-  simplexdb/       the crate to depend on; re-exports the engine
+  simplexdb/        the crate to depend on; re-exports the engine
   simplexdb-core/   distance metrics, vector storage, indexes (no I/O, WASM-safe)
   simplexdb-bench/  criterion benchmarks and the `ann` recall/latency harness
-docs/             design notes and benchmark results
-scripts/          dataset download and benchmark tooling
+docs/               design notes and benchmark results
+scripts/            dataset download and benchmark tooling
 ```
 
 ## License
