@@ -1,5 +1,5 @@
 [package]
-name = "simplex-bench"
+name = "simplexdb-bench"
 description = "Benchmarks and ANN evaluation harness for SimplexDB"
 publish = false
 version.workspace = true
@@ -13,7 +13,7 @@ repository.workspace = true
 anyhow = "1.0.105"
 clap = { version = "4.6", features = ["derive"] }
 rayon = "1.12.0"
-simplex-core = { path = "../simplex-core" }
+simplexdb-core = { path = "../simplexdb-core" }
 
 [[bench]]
 name = "distance"

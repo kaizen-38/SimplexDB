@@ -8,8 +8,8 @@
 use std::time::{Duration, Instant};
 
 use rayon::prelude::*;
-use simplex_core::search::exact_top_k_sequential;
-use simplex_core::{AnnIndex, SearchHit};
+use simplexdb_core::search::exact_top_k_sequential;
+use simplexdb_core::{AnnIndex, SearchHit};
 
 use crate::datasets::Dataset;
 
@@ -173,7 +173,7 @@ pub fn evaluate(index: &dyn AnnIndex, ds: &Dataset, gt: &GroundTruth) -> Evaluat
 
 #[cfg(test)]
 mod tests {
-    use simplex_core::{FlatIndex, Metric};
+    use simplexdb_core::{FlatIndex, Metric};
 
     use super::*;
 

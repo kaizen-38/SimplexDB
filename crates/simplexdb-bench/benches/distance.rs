@@ -8,14 +8,14 @@
 //!   brute-force search. Large dimensions exceed L1/L2, so this shows whether
 //!   memory bandwidth erases the differences between kernels.
 //!
-//! Run with `cargo bench -p simplex-bench --bench distance`, then
+//! Run with `cargo bench -p simplexdb-bench --bench distance`, then
 //! `python3 scripts/bench_table.py` to summarize.
 
 use std::hint::black_box;
 
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
-use simplex_bench::random_vectors;
-use simplex_core::distance::simd::{Kernels, available_kernels};
+use simplexdb_bench::random_vectors;
+use simplexdb_core::distance::simd::{Kernels, available_kernels};
 
 const DIMS: [usize; 4] = [128, 384, 768, 1536];
 const SCAN_ROWS: usize = 4096;

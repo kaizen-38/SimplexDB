@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use simplex_core::{AnnIndex, FlatIndex, HnswIndex, HnswParams, Metric, SearchHit};
+use simplexdb_core::{AnnIndex, FlatIndex, HnswIndex, HnswParams, Metric, SearchHit};
 
 /// Deterministic vectors in [-1, 1) (SplitMix64).
 fn vectors(count: usize, dim: usize, seed: u64) -> Vec<Vec<f32>> {

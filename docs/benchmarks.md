@@ -31,7 +31,7 @@ map onto vector registers.
 Reproduce locally:
 
 ```sh
-cargo bench -p simplex-bench --bench distance
+cargo bench -p simplexdb-bench --bench distance
 python3 scripts/bench_table.py
 ```
 
@@ -124,7 +124,7 @@ speedup is 3.7-5.9x.
 
 ## Approximate nearest neighbor (ANN) evaluation
 
-`simplex-bench ann` measures recall@k and per-query latency of an index on a
+`simplexdb-bench ann` measures recall@k and per-query latency of an index on a
 dataset.
 
 ### Datasets
@@ -137,8 +137,8 @@ dataset.
 
 ```sh
 uv run scripts/fetch_datasets.py sift glove     # ~1 GB download, converted to fvecs/ivecs
-cargo run -p simplex-bench --release -- ann --dataset sift --limit 100000 --index flat
-cargo run -p simplex-bench --release -- ann --dataset glove --csv results/glove.csv
+cargo run -p simplexdb-bench --release -- ann --dataset sift --limit 100000 --index flat
+cargo run -p simplexdb-bench --release -- ann --dataset glove --csv results/glove.csv
 ```
 
 ### Method

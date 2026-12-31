@@ -52,7 +52,7 @@ cluster with replicas, and in the browser through WebAssembly.
 ## Quick start (embedded)
 
 ```rust
-use simplex_core::{Collection, CollectionConfig, Metric};
+use simplexdb_core::{Collection, CollectionConfig, Metric};
 
 let mut docs = Collection::new(CollectionConfig::new(384, Metric::Cosine))?;
 docs.upsert(42, &embedding)?;
@@ -63,7 +63,7 @@ Search is exact for now (a multi-threaded brute-force scan). On an Apple M5,
 one query over 100,000 384-dim vectors takes about 1.3 ms:
 
 ```sh
-cargo run --release -p simplex-bench --example brute_force
+cargo run --release -p simplexdb-bench --example brute_force
 ```
 
 Exact search returns the published nearest neighbors on SIFT1M and
@@ -78,15 +78,15 @@ Requires stable Rust (edition 2024).
 ```sh
 cargo build --workspace
 cargo test --workspace
-cargo bench -p simplex-bench --bench distance
+cargo bench -p simplexdb-bench --bench distance
 ```
 
 ## Repository layout
 
 ```
 crates/
-  simplex-core/   distance metrics, vector storage, indexes (no I/O, WASM-safe)
-  simplex-bench/  criterion benchmarks and the `ann` recall/latency harness
+  simplexdb-core/   distance metrics, vector storage, indexes (no I/O, WASM-safe)
+  simplexdb-bench/  criterion benchmarks and the `ann` recall/latency harness
 docs/             design notes and benchmark results
 scripts/          dataset download and benchmark tooling
 ```

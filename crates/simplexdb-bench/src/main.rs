@@ -2,9 +2,9 @@
 //!
 //! ```sh
 //! # Download datasets first: uv run scripts/fetch_datasets.py sift glove
-//! cargo run -p simplex-bench --release -- ann --dataset sift --limit 100000 --index flat
-//! cargo run -p simplex-bench --release -- ann --dataset sift --limit 100000 --index hnsw
-//! cargo run -p simplex-bench --release -- ann --dataset synthetic --dim 384 --limit 100000
+//! cargo run -p simplexdb-bench --release -- ann --dataset sift --limit 100000 --index flat
+//! cargo run -p simplexdb-bench --release -- ann --dataset sift --limit 100000 --index hnsw
+//! cargo run -p simplexdb-bench --release -- ann --dataset synthetic --dim 384 --limit 100000
 //! ```
 
 use std::fs::OpenOptions;
@@ -14,10 +14,10 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use clap::{Parser, Subcommand, ValueEnum};
-use simplex_bench::datasets::{Dataset, known_dataset};
-use simplex_bench::eval::{Evaluation, GroundTruth, GroundTruthSource, evaluate};
-use simplex_core::distance::simd::kernels;
-use simplex_core::{AnnIndex, FlatIndex, HnswIndex, HnswParams, Metric};
+use simplexdb_bench::datasets::{Dataset, known_dataset};
+use simplexdb_bench::eval::{Evaluation, GroundTruth, GroundTruthSource, evaluate};
+use simplexdb_core::distance::simd::kernels;
+use simplexdb_core::{AnnIndex, FlatIndex, HnswIndex, HnswParams, Metric};
 
 #[derive(Parser)]
 #[command(about = "SimplexDB benchmarks")]

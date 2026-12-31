@@ -108,12 +108,12 @@ fn naive_scalar_is_never_selected() {
     assert_ne!(kernels().backend, Backend::Scalar);
 }
 
-/// CI sets `SIMPLEX_EXPECT_BACKEND` per runner so that a runner silently
+/// CI sets `SIMPLEXDB_EXPECT_BACKEND` per runner so that a runner silently
 /// lacking AVX2 (which would skip the AVX2 equivalence checks) fails loudly
 /// instead of passing.
 #[test]
 fn selected_backend_matches_ci_expectation() {
-    let Ok(expected) = std::env::var("SIMPLEX_EXPECT_BACKEND") else {
+    let Ok(expected) = std::env::var("SIMPLEXDB_EXPECT_BACKEND") else {
         return;
     };
     let actual = format!("{:?}", kernels().backend).to_lowercase();

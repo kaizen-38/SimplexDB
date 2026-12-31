@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use proptest::prelude::*;
-use simplex_core::{Collection, CollectionConfig, Error, Metric, SearchHit};
+use simplexdb_core::{Collection, CollectionConfig, Error, Metric, SearchHit};
 
 const METRICS: [Metric; 3] = [Metric::Cosine, Metric::L2, Metric::Dot];
 

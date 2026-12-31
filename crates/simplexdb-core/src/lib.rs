@@ -3,7 +3,7 @@
 //! This crate has no I/O or networking so it can be compiled to WebAssembly.
 //!
 //! ```
-//! use simplex_core::{Collection, CollectionConfig, Metric};
+//! use simplexdb_core::{Collection, CollectionConfig, Metric};
 //!
 //! let mut c = Collection::new(CollectionConfig::new(3, Metric::L2))?;
 //! c.upsert(1, &[0.0, 0.0, 0.0])?;
@@ -12,7 +12,7 @@
 //!
 //! let hits = c.search(&[0.9, 1.0, 1.1], 2)?;
 //! assert_eq!(hits.iter().map(|h| h.id).collect::<Vec<_>>(), [2, 1]);
-//! # Ok::<(), simplex_core::Error>(())
+//! # Ok::<(), simplexdb_core::Error>(())
 //! ```
 
 pub mod collection;

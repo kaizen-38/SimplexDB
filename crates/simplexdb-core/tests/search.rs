@@ -1,8 +1,8 @@
 //! Flat store layout and the exact top-k scan.
 
-use simplex_core::search::{PARALLEL_CHUNK_ROWS, exact_top_k, exact_top_k_sequential};
-use simplex_core::store::FlatStore;
-use simplex_core::{Metric, SearchHit};
+use simplexdb_core::search::{PARALLEL_CHUNK_ROWS, exact_top_k, exact_top_k_sequential};
+use simplexdb_core::store::FlatStore;
+use simplexdb_core::{Metric, SearchHit};
 
 /// Deterministic vectors in [-1, 1) (SplitMix64), no extra dependencies.
 fn vectors(count: usize, dim: usize, seed: u64) -> Vec<Vec<f32>> {

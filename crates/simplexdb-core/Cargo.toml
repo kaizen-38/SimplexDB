@@ -1,5 +1,5 @@
 [package]
-name = "simplex-core"
+name = "simplexdb-core"
 description = "Core vector math, storage, and HNSW index for SimplexDB"
 version.workspace = true
 edition.workspace = true

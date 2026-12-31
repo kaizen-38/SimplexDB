@@ -23,7 +23,7 @@ jobs:
       - name: CPU
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then lscpu | grep -E "Model name|Flags" | cut -c1-200; else sysctl -n machdep.cpu.brand_string; fi
-      - run: cargo bench -p simplex-bench --bench distance
+      - run: cargo bench -p simplexdb-bench --bench distance
       - name: Summarize
         run: |
           {

@@ -737,19 +737,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
-name = "simplex-bench"
+name = "simplexdb-bench"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
  "criterion",
  "rayon",
- "simplex-core",
+ "simplexdb-core",
  "tempfile",
 ]
 
 [[package]]
-name = "simplex-core"
+name = "simplexdb-core"
 version = "0.1.0"
 dependencies = [
  "proptest",

@@ -22,7 +22,7 @@ undocumented_unsafe_blocks = "warn"
 # Index builds in the test suite are slow unoptimized (70 s for the HNSW
 # tests). Optimize the engine crate in dev builds; debug assertions and
 # overflow checks stay on.
-[profile.dev.package.simplex-core]
+[profile.dev.package.simplexdb-core]
 opt-level = 3
 
 [profile.release]

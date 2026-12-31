@@ -14,7 +14,7 @@ use std::io::{self, BufReader, BufWriter, ErrorKind, Read, Write};
 use std::path::Path;
 
 use anyhow::{Context, bail};
-use simplex_core::Metric;
+use simplexdb_core::Metric;
 
 use crate::random_vectors;
 

@@ -1,17 +1,17 @@
 //! Exact search over 100,000 random 384-dimensional vectors.
 //!
 //! ```sh
-//! cargo run --release -p simplex-bench --example brute_force
+//! cargo run --release -p simplexdb-bench --example brute_force
 //! ```
 //!
 //! Optional arguments: `[count] [dim] [queries]`.
 
 use std::time::{Duration, Instant};
 
-use simplex_bench::random_vectors;
-use simplex_core::distance::simd::kernels;
-use simplex_core::search::{exact_top_k, exact_top_k_sequential};
-use simplex_core::{Collection, CollectionConfig, Metric};
+use simplexdb_bench::random_vectors;
+use simplexdb_core::distance::simd::kernels;
+use simplexdb_core::search::{exact_top_k, exact_top_k_sequential};
+use simplexdb_core::{Collection, CollectionConfig, Metric};
 
 const K: usize = 10;
 

@@ -1,7 +1,7 @@
 //! The AnnIndex trait and its flat implementation.
 
-use simplex_core::search::exact_top_k_sequential;
-use simplex_core::{AnnIndex, FlatIndex, Metric};
+use simplexdb_core::search::exact_top_k_sequential;
+use simplexdb_core::{AnnIndex, FlatIndex, Metric};
 
 fn grid(n: u64) -> Vec<(u64, [f32; 2])> {
     (0..n)
